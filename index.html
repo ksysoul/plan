@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("cal_theme")||"sky";document.documentElement.dataset.font=localStorage.getItem("cal_font")||"clear";document.documentElement.dataset.daycolor=localStorage.getItem("cal_daycolor")||"fixed"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>교무·학급·가족 통합 캘린더</title>
+<title>나만의 캘린더(교사용)</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -436,7 +436,7 @@
 
 <header>
   <div class="row">
-    <span class="app-title">🗓️ 교무·학급·가족 캘린더</span>
+    <span class="app-title">🗓️ 나만의 캘린더(교사용)</span>
     <span class="badge" id="hdr-class">3학년 1반</span>
     <span class="sync-badge" id="sync-status" onclick="onSyncBadgeClick()" title="클릭: 실시간 연동이면 즉시 동기화, 로컬 모드면 저장방식 설정">연결 확인 중...</span>
   </div>
@@ -1480,7 +1480,7 @@
   <div style="max-width:760px; margin:0 auto;">
     <div style="text-align:right; margin-bottom:6px;"><button class="sm" id="startup-close" style="display:none;" onclick="closeStartup()">✕ 닫기</button></div>
     <div style="text-align:center; margin-bottom:16px;">
-      <div style="font-size:26px; font-weight:800;">📅 교사·가족 일정 플래너</div>
+      <div style="font-size:26px; font-weight:800;">📅 나만의 캘린더(교사용)</div>
       <div style="color:var(--muted); font-size:13.5px; margin-top:4px;">저장 방식을 선택하세요. 나중에 ⚙️ 설정에서 언제든 바꿀 수 있어요.</div>
     </div>
 
@@ -1888,6 +1888,12 @@ let undoStack = [];
 let lastSavedAt = 0;
 try { lastSavedAt = Number(localStorage.getItem(TS_KEY)) || 0; } catch(e){}
 
+function _deepKo(o){
+  if(typeof o==='string') return o.indexOf('아내')>=0 ? o.replace(/아내/g,'배우자') : o;
+  if(Array.isArray(o)) return o.map(_deepKo);
+  if(o && typeof o==='object'){ const r={}; for(const k in o) r[k]=_deepKo(o[k]); return r; }
+  return o;
+}
 function normalizeState(p){
   const base = defaultState();
   p = p || {};
@@ -1914,7 +1920,7 @@ function normalizeState(p){
   const _wn = (_ps.wifeName && _ps.wifeName!=='배우자') ? _ps.wifeName : '배우자';
   if(!Array.isArray(mergedAcad.specialFinishList)) mergedAcad.specialFinishList = [];
 
-  return {
+  return _deepKo({
     ...base, ...p,
     settings:{
       ...base.settings, ...(p.settings||{}),
@@ -1928,7 +1934,7 @@ function normalizeState(p){
     grade:mergedGrade,
     workMeetings:Array.isArray(p.workMeetings)?p.workMeetings:base.workMeetings,
     memos:Array.isArray(p.memos)?p.memos:base.memos
-  };
+  });
 }
 
 function loadInitialState(){
